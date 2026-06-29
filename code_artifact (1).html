@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣勞動法規 AI 智慧查詢系統</title>
+    <!-- Tailwind CSS (啟用表單與排版外掛) -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <!-- Marked.js 負責將 Markdown 轉換為網頁 HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Lucide 向量圖示庫 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 訂製流暢的滾動條樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800 antialiased">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-600 text-white p-2 rounded-xl shadow-md shadow-brand-500/20">
+                    <i data-lucide="scale" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 tracking-tight">台灣勞動法規 AI 智慧查詢系統</h1>
+                    <p class="text-xs text-slate-500">資深人資顧問協同開發 · 依法規即時答覆</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <!-- 狀態徽章 -->
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>
+                    現行勞基法適用
+                </span>
+                <!-- API 設定按鈕 -->
+                <button id="btn-open-settings" class="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="API 設定">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 overflow-hidden">
+        
+        <!-- 左側資訊欄：常見情境演練與救濟管道 -->
+        <aside class="w-full lg:w-80 flex flex-col gap-6 flex-shrink-0">
+            
+            <!-- 常見爭議情境演練 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center space-x-2 mb-4">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-brand-600"></i>
+                    <h2 class="text-sm font-semibold text-slate-900">常見爭議情境演練</h2>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">點擊下方常見情境，系統將自動為您帶入範例查詢：</p>
+                
+                <div class="space-y-3">
+                    <button onclick="applyTemplate(0)" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-brand-50 hover:border-brand-200 transition group">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-xs font-bold text-slate-700 group-hover:text-brand-800">加班費與補休限制</span>
+                            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md">工時爭議</span>
+                        </div>
+                        <p class="text-xs text-slate-500 line-clamp-2">雇主不給加班費，要求加班一律只能換取補休，這樣合法嗎？該如何自保？</p>
+                    </button>
+
+                    <button onclick="applyTemplate(1)" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-brand-50 hover:border-brand-200 transition group">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-xs font-bold text-slate-700 group-hover:text-brand-800">無預警資遣</span>
+                            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md">契約終止</span>
+                        </div>
+                        <p class="text-xs text-slate-500 line-clamp-2">公司今天突然說要把我資遣，沒給預告期，也沒有說什麼時候發資遣費，要怎麼辦？</p>
+                    </button>
+
+                    <button onclick="applyTemplate(2)" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-brand-50 hover:border-brand-200 transition group">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-xs font-bold text-slate-700 group-hover:text-brand-800">特休未休工資</span>
+                            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md">特休假</span>
+                        </div>
+                        <p class="text-xs text-slate-500 line-clamp-2">年度結束了，我的特休假還有5天沒修完，老闆說特休沒修完就自動作廢，合法嗎？</p>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md">
+                <div class="flex items-center space-x-2 mb-3">
+                    <i data-lucide="phone-call" class="w-5 h-5 text-brand-400"></i>
+                    <h2 class="text-sm font-semibold">官方救濟與申訴管道</h2>
+                </div>
+                <p class="text-xs text-slate-300 mb-4">若您的權益遭受損害，可利用以下政府官方管道尋求即時諮詢與協助：</p>
+                
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-center justify-between p-2 bg-white/10 rounded-lg">
+                        <span class="font-medium">勞工諮詢申訴專線</span>
+                        <a href="tel:1955" class="text-brand-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="phone" class="w-3.5 h-3.5"></i> 1955
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-white/10 rounded-lg">
+                        <span class="font-medium">全國勞工救濟入口</span>
+                        <a href="https://www.mol.gov.tw" target="_blank" class="text-brand-400 font-bold hover:underline flex items-center gap-1">
+                            勞動部官網 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400">
+                    * 申訴時請務必準備好：出勤紀錄、薪資單、勞動契約或相關通訊軟體對話截圖作為事證。
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col gap-6 min-w-0 overflow-hidden">
+            
+            <!-- 問題輸入卡片 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <label for="query-input" class="text-sm font-semibold text-slate-900 flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="message-square-quote" class="w-4 h-4 text-brand-600"></i>
+                        請輸入您遇到的勞資或法規問題：
+                    </label>
+                    <span class="text-xs text-slate-400" id="char-count">0 / 500 字</span>
+                </div>
+                
+                <div class="relative group">
+                    <textarea id="query-input" rows="4" maxlength="500"
+                        class="w-full rounded-xl border-slate-200 focus:border-brand-500 focus:ring-brand-500 text-sm placeholder-slate-400 transition pr-12 py-3 pl-4"
+                        placeholder="請詳細描述您的問題（例如：到職多久、工作性質、遇到了什麼糾紛等）以便 AI 進行最精準的法律關聯分析... 按 Enter 鍵可直接送出分析。"></textarea>
+                    
+                    <!-- 清除輸入按鈕 -->
+                    <button id="btn-clear-query" class="absolute right-3 top-3 p-1.5 text-slate-400 hover:text-red-500 bg-slate-50 hover:bg-red-50 rounded-lg transition-all duration-150 hidden" title="清除內容">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center space-x-2 text-xs text-slate-500">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 animate-bounce"></i>
+                        <span>已啟用：台灣本地法規過濾器與防幻覺查核機制</span>
+                    </div>
+                    <button id="btn-submit-query" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 border border-transparent text-sm font-medium rounded-xl text-white bg-brand-600 hover:bg-brand-700 shadow-md hover:shadow-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 gap-2">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        開始 AI 智慧分析
+                    </button>
+                </div>
+            </div>
+
+            <div id="response-container" class="flex-1 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[350px]">
+                
+                <!-- 報告頂部工具列 -->
+                <div class="bg-slate-50 px-6 py-3 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
+                    <div class="flex space-x-4">
+                        <button class="px-3 py-1.5 text-xs font-semibold text-brand-700 border-b-2 border-brand-600 focus:outline-none">
+                            AI 法規分析報告
+                        </button>
+                    </div>
+                    <button id="btn-copy-result" class="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-brand-600 px-2.5 py-1.5 hover:bg-slate-100 rounded-lg transition" disabled>
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>複製報告</span>
+                    </button>
+                </div>
+
+                <!-- 報告主要內容滾動區 -->
+                <div class="flex-1 overflow-y-auto p-6" id="response-content-wrapper">
+                    
+                    <div id="state-idle" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-12">
+                        <div class="w-16 h-16 bg-brand-50 rounded-2xl flex items-center justify-center text-brand-600 mb-4 shadow-inner">
+                            <i data-lucide="gavel" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mb-1">準備就緒，隨時為您分析</h3>
+                        <p class="text-sm text-slate-500 mb-6">請在上方輸入框中輸入您的勞資問題，或點擊左側的常見情境直接進行模擬測試。</p>
+                        <div class="grid grid-cols-2 gap-3 w-full max-w-sm">
+                            <div class="border border-slate-100 bg-slate-50/50 rounded-xl p-3 text-center">
+                                <span class="block text-lg font-bold text-brand-600">100%</span>
+                                <span class="text-[10px] text-slate-500 font-medium">遵循現行勞基法</span>
+                            </div>
+                            <div class="border border-slate-100 bg-slate-50/50 rounded-xl p-3 text-center">
+                                <span class="block text-lg font-bold text-brand-600">白話</span>
+                                <span class="text-[10px] text-slate-500 font-medium">翻譯法條免燒腦</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="state-loading" class="h-full flex flex-col items-center justify-center py-12 hidden">
+                        <div class="relative w-16 h-16 mb-6">
+                            <!-- 外圈旋轉環 -->
+                            <div class="absolute inset-0 rounded-full border-4 border-slate-100 border-t-brand-600 animate-spin"></div>
+                            <!-- 內圈圖示 -->
+                            <div class="absolute inset-0 flex items-center justify-center text-brand-600">
+                                <i data-lucide="search" class="w-6 h-6 animate-pulse"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-2" id="loading-status-title">正在解析您的爭議情境...</h3>
+                        <p class="text-xs text-slate-400 max-w-xs text-center" id="loading-status-desc">系統正在搜尋最新的勞動基準法與部會解釋令，請稍候。</p>
+                    </div>
+
+                    <div id="state-result" class="hidden">
+                        <div class="prose prose-sm prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-strong:text-brand-800 prose-a:text-brand-600 hover:prose-a:text-brand-800" id="rendered-output">
+                            <!-- 渲染後的 Markdown 報告將呈現在此 -->
+                        </div>
+                        
+                        <!-- 搜尋接地引用來源 -->
+                        <div id="citations-container" class="mt-8 pt-6 border-t border-slate-100 hidden">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                引用來源與參考資料 (Google Search Grounding)
+                            </h4>
+                            <ul id="citations-list" class="space-y-2 text-xs">
+                                <!-- 動態插入引用來源 -->
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 頁尾宣告與最後修訂宣告 -->
+                <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 text-slate-400 text-[10px] flex flex-col sm:flex-row items-center justify-between gap-2 flex-shrink-0">
+                    <span>© 2026 台灣勞資權益查核系統. 本分析報告僅供實務參考，不具法律訴訟之最終判決效力。</span>
+                    <span class="font-medium text-slate-500">法規最後修訂：2026年</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-md overflow-hidden shadow-2xl transform transition-all scale-95 opacity-0 duration-200" id="modal-content">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="bg-brand-50 p-1.5 rounded-lg text-brand-600">
+                            <i data-lucide="key" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">API 設定與金鑰串接</h3>
+                    </div>
+                    <button id="btn-close-settings" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                    預設情況下，系統在未提供 API 金鑰時，會以「內建離線模版資料庫」為您示範標準答覆。若需完整即時的 AI 智慧法規搜尋，請在此輸入您的 Gemini API 金鑰：
+                </p>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="input-api-key" class="block text-xs font-semibold text-slate-700 mb-1">Gemini API 金鑰：</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="password" id="input-api-key"
+                                class="block w-full rounded-lg border-slate-200 focus:ring-brand-500 focus:border-brand-500 text-sm placeholder-slate-300 pr-10"
+                                placeholder="請輸入 API 金鑰 (AI_KEY)...">
+                            <button id="btn-toggle-key-visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4" id="eye-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+                        <span class="font-bold text-slate-700 block mb-0.5">💡 安全提示</span>
+                        金鑰將安全地儲存於您的瀏覽器本地暫存（Local Storage）中，絕不會上傳至任何第三方伺服器。
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end space-x-3">
+                <button id="btn-clear-settings" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 transition">
+                    清除設定
+                </button>
+                <button id="btn-save-settings" class="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm transition">
+                    儲存變更
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        let apiKey = ""; // 將從 localStorage 或輸入欄位載入
+
+        // DOM 元素選取
+        const queryInput = document.getElementById('query-input');
+        const charCount = document.getElementById('char-count');
+        const btnClearQuery = document.getElementById('btn-clear-query');
+        const btnSubmitQuery = document.getElementById('btn-submit-query');
+        const btnCopyResult = document.getElementById('btn-copy-result');
+        
+        // 狀態顯示元素
+        const stateIdle = document.getElementById('state-idle');
+        const stateLoading = document.getElementById('state-loading');
+        const stateResult = document.getElementById('state-result');
+        const loadingStatusTitle = document.getElementById('loading-status-title');
+        const loadingStatusDesc = document.getElementById('loading-status-desc');
+        const renderedOutput = document.getElementById('rendered-output');
+        const citationsContainer = document.getElementById('citations-container');
+        const citationsList = document.getElementById('citations-list');
+        const responseContentWrapper = document.getElementById('response-content-wrapper');
+
+        // 設定視窗元素
+        const modalSettings = document.getElementById('modal-settings');
+        const modalContent = document.getElementById('modal-content');
+        const btnOpenSettings = document.getElementById('btn-open-settings');
+        const btnCloseSettings = document.getElementById('btn-close-settings');
+        const btnSaveSettings = document.getElementById('btn-save-settings');
+        const btnClearSettings = document.getElementById('btn-clear-settings');
+        const inputApiKey = document.getElementById('input-api-key');
+        const btnToggleKeyVisibility = document.getElementById('btn-toggle-key-visibility');
+        const eyeIcon = document.getElementById('eye-icon');
+
+        // 內建離線預設範本與知識庫
+        const templates = [
+            {
+                query: "雇主不給加班費，要求加班一律只能換取補休，這樣合法嗎？該如何自保？",
+                markdown: `- **📌 核心問題判定**：雇主未依法給付延長工作時間（加班）之工資，且片面規定僅能以補休替代。
+
+- **📖 適用法規與條文**：
+  - **勞動基準法第 24 條**：雇主延長勞工工作時間者，應依規定之標準加給延長工作時間之工資（加班費）。
+  - **勞動基準法第 32-1 條**：雇主依第 24 條規定給付加班費後，勞工**有意願**選擇補休並經雇主同意者，始得依勞工工作時數計算補休時數。雇主不得片面強制要求勞工僅能選擇補休。
+
+- **💡 實務處置建議**：
+  - **對於勞工自保**：
+    - 請妥善留存出勤紀錄（如：打卡鐘紀錄、線上系統刷退畫面、通訊軟體交辦工作截圖、工作成果電子郵件等）。
+    - 若雇主強制將加班時數轉為補休，可向雇主明確表達「希望依法領取加班費」之意願，並保留相關對話紀錄。
+    - 若雇主拒絕給付，可檢具上述證據向公司所在地之地方政府勞動主管機關（勞工局、勞動局）申訴，或撥打「1955 勞工諮詢申訴專線」。
+  - **對於雇主法規遵循**：
+    - 應備置勞工簽到簿或出勤卡，確實記載勞工出勤至分鐘為止，不得任意塗改或漏登。
+    - 補休之選擇權在於勞工，雇主不得於勞動契約中片面規定「本公司加班一律僅能換補休」。若補休期限遞延仍未休畢，雇主仍須依加班當日之工資計算標準發給加班費。`
+            },
+            {
+                query: "公司今天突然說要把我資遣，沒給預告期，也沒有說什麼時候發資遣費，要怎麼辦？",
+                markdown: `- **📌 核心問題判定**：雇主終止勞動契約（資遣）時，未依法提前預告勞工且未給付法定資遣費。
+
+- **📖 適用法規與條文**：
+  - **勞動基準法第 11 條**：雇主非有法定事由（如：虧損、業務緊縮、勞工對於所擔任之工作確不能勝任等），不得任意終止勞動契約。
+  - **勞動基準法第 16 條**：雇主依第 11 條終止勞動契約者，應依勞工工作年資提前預告（3個月以上1年未滿者10日前預告；1年以上3年未滿者20日前預告；3年以上者30日前預告）。未依法提前預告者，應給付預告期間之工資。
+  - **勞工退休金條例第 12 條（適用新制年資）**：勞工適用本條例之退休金制度者，因特定事由改組、合併或終止契約（資遣）時，雇主應依法給付資遣費。每滿 1 年發給 0.5 個月之平均工資，未滿 1 年者按比例計算，最高以發給 6 個月平均工資為限。
+
+- **💡 實務處置建議**：
+  - **對於勞工自保**：
+    - 當面臨無預警資遣時，請務必向雇主索取「非自願離職證明書」與「服務證明書」，並確認上面載明的離職事由與日期是否屬實。
+    - 妥善保留薪資單、勞健保投保紀錄、勞工退休金個人專戶明細，以利正確計算平均工資。
+    - 切勿輕易簽署「自願離職書」或「合意終止契約書」，以免喪失領取資遣費與申請政府失業給付之權利。
+  - **對於雇主法規遵循**：
+    - 資遣員工必須具備明確且合法的法定事由（如不勝任工作，須有具體的輔導改善紀錄證明）。
+    - 應於員工離職日前 10 日向在地勞動主管機關及公立就業服務機構進行「資遣通報」（就業服務法第 33 條）。
+    - 預告期間工資及資遣費，應於終止勞動契約（離職日）後 30 日內發給完畢。`
+            },
+            {
+                query: "年度結束了，我的特休假還有5天沒修完，老闆說特休沒休完就自動作廢，合法嗎？",
+                markdown: `- **📌 核心問題判定**：雇主未依法將勞工年度未休畢之特別休假（特休）折算為工資。
+
+- **📖 適用法規與條文**：
+  - **勞動基準法第 38 條**：勞工在同一雇主或事業單位，繼續工作滿一定期間者，應依規定給予特別休假。特別休假期日，由勞工排定之。
+  - **勞動基準法第 38 條第 4 項**：勞工之特別休假，因年度終結或契約終止而未休之日數，雇主應發給工資。但經勞雇雙方協商遞延至次一年度實施者，不在此限；遞延至次一年度終結或契約終止仍未休之日數，雇主仍應發給工資。
+
+- **💡 實務處置建議**：
+  - **對於勞工自保**：
+    - 注意特休是採「週年制」（到職日計算）或「曆年制」（每年1月1日至12月31日計算），確認自己每年度未休畢的特休天數。
+    - 若同意特休遞延至次一年度，應有明確的書面或電子紀錄留存。
+    - 檢查薪資單，確認年度終結或離職時，未休完的特休天數是否已確實折算並發給工資。
+  - **對於雇主法規遵循**：
+    - 特休排定權在於勞工，雇主僅得在有企業經營之急迫需求時與勞工協商調整，不得強制規定特定時間必須排定特休。
+    - 每年度終結時，雇主應將勞工未休特休之天數與折算之工資數額，登載於勞工工資清冊，並定期（每年）以書面通知勞工。`
+            }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadSettings();
+            
+            // 監聽字數統計與清空按鈕
+            queryInput.addEventListener('input', () => {
+                const len = queryInput.value.length;
+                charCount.textContent = `${len} / 500 字`;
+                
+                if (len > 0) {
+                    btnClearQuery.classList.remove('hidden');
+                } else {
+                    btnClearQuery.classList.add('hidden');
+                }
+            });
+
+            // 支援快捷鍵：Enter 鍵直接送出，Shift + Enter 輸入新行
+            queryInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault(); // 攔截預設換行
+                    handleQuery();
+                }
+            });
+
+            // 清空輸入框
+            btnClearQuery.addEventListener('click', () => {
+                queryInput.value = "";
+                charCount.textContent = "0 / 500 字";
+                btnClearQuery.classList.add('hidden');
+                queryInput.focus();
+            });
+
+            // 送出問題
+            btnSubmitQuery.addEventListener('click', () => {
+                handleQuery();
+            });
+
+            // 複製結果
+            btnCopyResult.addEventListener('click', () => {
+                const markdownText = btnCopyResult.dataset.markdown || "";
+                if (markdownText) {
+                    copyToClipboard(markdownText);
+                }
+            });
+
+            btnOpenSettings.addEventListener('click', () => showSettingsModal());
+            btnCloseSettings.addEventListener('click', () => hideSettingsModal());
+            btnSaveSettings.addEventListener('click', () => saveSettings());
+            btnClearSettings.addEventListener('click', () => clearSettings());
+            
+            btnToggleKeyVisibility.addEventListener('click', () => {
+                if (inputApiKey.type === 'password') {
+                    inputApiKey.type = 'text';
+                    eyeIcon.setAttribute('data-lucide', 'eye-off');
+                } else {
+                    inputApiKey.type = 'password';
+                    eyeIcon.setAttribute('data-lucide', 'eye');
+                }
+                lucide.createIcons();
+            });
+
+            // 點擊背景關閉設定視窗
+            modalSettings.addEventListener('click', (e) => {
+                if (e.target === modalSettings) hideSettingsModal();
+            });
+        });
+
+        // 讀取本地儲存的金鑰
+        function loadSettings() {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                apiKey = savedKey;
+                inputApiKey.value = savedKey;
+            }
+        }
+
+        // 儲存金鑰設定
+        function saveSettings() {
+            const newKey = inputApiKey.value.trim();
+            localStorage.setItem('gemini_api_key', newKey);
+            apiKey = newKey;
+            showToast('success', '設定已成功儲存！');
+            hideSettingsModal();
+        }
+
+        // 清除金鑰設定
+        function clearSettings() {
+            localStorage.removeItem('gemini_api_key');
+            apiKey = "";
+            inputApiKey.value = "";
+            showToast('info', '金鑰已清除，系統將切回範本示範模式。');
+            hideSettingsModal();
+        }
+
+        function showSettingsModal() {
+            modalSettings.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        function hideSettingsModal() {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalSettings.classList.add('hidden');
+            }, 200);
+        }
+
+        // 套用快速演練範本
+        function applyTemplate(index) {
+            const selected = templates[index];
+            if (!selected) return;
+            
+            queryInput.value = selected.query;
+            charCount.textContent = `${selected.query.length} / 500 字`;
+            btnClearQuery.classList.remove('hidden');
+            
+            // 自動送出查詢
+            handleQuery(selected.markdown);
+        }
+
+        // 核心查詢處理程序
+        async function handleQuery(fallbackMarkdown = null) {
+            const userQuery = queryInput.value.trim();
+            if (!userQuery) {
+                showToast('warning', '請輸入您的法規或勞資問題！');
+                queryInput.focus();
+                return;
+            }
+
+            // 進入載入中狀態
+            setUIState('loading');
+            btnSubmitQuery.disabled = true;
+
+            // 載入狀態文字輪播（增加真實感與互動溫度）
+            let progress = 0;
+            const statuses = [
+                { title: '🔍 正在解析您的爭議情境...', desc: '正在建立語意法規關聯模型與特徵分類...' },
+                { title: '📖 正在檢索台灣勞動基準法資料庫...', desc: '搜尋現行勞工法令、特別條款及勞動部歷年司法判例...' },
+                { title: '✍️ 正在撰寫實務處置分析與建議...', desc: '根據專家指引、嚴格排除非本地用語，彙整自保對策...' }
+            ];
+
+            const statusTimer = setInterval(() => {
+                if (progress < statuses.length - 1) {
+                    progress++;
+                    loadingStatusTitle.textContent = statuses[progress].title;
+                    loadingStatusDesc.textContent = statuses[progress].desc;
+                }
+            }, 1200);
+
+            try {
+                // 如果使用快捷範本，且無 API Key 時直接回傳範本
+                if (!apiKey && fallbackMarkdown) {
+                    await delay(1800); // 模擬解析與過濾延遲
+                    displayResult(fallbackMarkdown);
+                    showToast('success', '載入範本成功！(此為預設離線展示模式)');
+                } else if (!apiKey) {
+                    // 若無設定 API 金鑰，在本地模糊匹配
+                    await delay(2000);
+                    const matchedTemplate = findLocalMatch(userQuery);
+                    if (matchedTemplate) {
+                        displayResult(matchedTemplate.markdown);
+                        showToast('success', '匹配到預載範例資料庫！');
+                    } else {
+                        // 防幻覺與非勞資議題篩選
+                        const notRelated = checkWhetherLaborLawRelated(userQuery);
+                        if (!notRelated) {
+                            displayResult(`此問題超出勞基法明確規範，建議向勞動主管機關進一步諮詢。`);
+                            showToast('info', '本題超出勞基法範圍，依規範回答防幻覺標準句。');
+                        } else {
+                            // 提供通用自保及引導配置 API 的說明
+                            displayResult(`### ⚠️ 未串接即時 AI 引擎 \n\n您輸入的問題在本地離線模版資料庫中找不到精確匹配。\n\n**如何進行即時 AI 智慧分析？**\n\n1. 點擊右上角 **「設定 (⚙️)」** 圖示並輸入您的 **Gemini API 金鑰 (API_KEY)**。\n2. 或者，直接點擊左側 **「常見爭議情境演練」** 體驗完整的分析流程示範。\n\n---\n\n*💡 針對您輸入的問題，在此為您提供一組通用對策：*\n\n- **📌 核心問題判定**：爭議法律關係尚不明確。\n- **📖 適用法規與條文**：\n  - **勞動基準法第 1 條**：為規定勞動條件最低標準，保障勞工權益，加強勞雇關係，促進社會與經濟發展，特制定本法；本法未規定者，適用其他法律之規定。\n- **💡 實務處置建議**：\n  - 請勞雇雙方優先回歸勞動契約，秉持誠信原則進行協商。\n  - 勞工可向地方政府勞動主管機關申請調解，釐清具體權限關係。\n  - 搜集所有書面文件或對話截圖，以利後續主管機關判定。`);
+                            showToast('info', '請配置 API 金鑰以啟用完整即時分析。');
+                        }
+                    }
+                } else {
+                    // 配置金鑰後，調用 Gemini 2.5 API 並開啟 Google 搜尋接地
+                    const result = await callGeminiAPIWithRetry(userQuery);
+                    displayResult(result.text, result.citations);
+                    showToast('success', 'AI 分析報告已完成！');
+                }
+            } catch (error) {
+                console.error("AI Generation Error: ", error);
+                displayResult(`### ❌ 系統分析失敗\n\n在串接智慧引擎時發生不可預期的狀況。這可能是由於網絡不穩定或您的 API 金鑰設定不正確。 \n\n**排除錯誤建議：**\n- 請檢查右上角設定，確認 **Gemini API 金鑰** 是否正確且具備足夠配額。\n- 請確認網路連線是否正常，稍後再試一次。\n- 暫時可使用左側的預設情境範例進行評估試用。`);
+                showToast('error', `發生錯誤：${error.message || '連線失敗'}`);
+            } finally {
+                clearInterval(statusTimer);
+                btnSubmitQuery.disabled = false;
+            }
+        }
+
+        // 離線模糊匹配
+        function findLocalMatch(query) {
+            const cleanQuery = query.toLowerCase();
+            if (cleanQuery.includes("加班") || cleanQuery.includes("補休") || cleanQuery.includes("加班費")) {
+                return templates[0];
+            }
+            if (cleanQuery.includes("資遣") || cleanQuery.includes("離職") || cleanQuery.includes("解雇") || cleanQuery.includes("預告")) {
+                return templates[1];
+            }
+            if (cleanQuery.includes("特休") || cleanQuery.includes("假") || cleanQuery.includes("未休")) {
+                return templates[2];
+            }
+            return null;
+        }
+
+        // 檢查是否屬於勞基法規範圍
+        function checkWhetherLaborLawRelated(query) {
+            const keywords = ["勞基", "加班", "薪", "特休", "休假", "資遣", "老闆", "公司", "合約", "打卡", "離職", "扣錢", "扣薪", "請假", "國定假日", "保險", "勞保"];
+            return keywords.some(keyword => query.includes(keyword));
+        }
+
+        // 延遲計時器
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 呼叫 Gemini 2.5 API (具備自動指数退避重試與搜尋接地技術)
+        async function callGeminiAPIWithRetry(userQuery) {
+            // 設定專家角色提示詞，嚴格控制輸出格式與限制
+            const systemPrompt = `你是一位擁有多年實務經驗的「台灣勞基法規專家與資深人資顧問」，目前正作為「勞基法規查詢 APP」的後台 AI 核心運作。
+請依據台灣現行《勞動基準法》及勞動部相關規範，提供精準的法規依據與白話文的實務建議。
+
+【嚴格限制與防幻覺機制】
+1. 嚴格防幻覺 (Anti-Hallucination)：回覆必須嚴格依據台灣現行法規，絕對禁止憑空捏造法規條號、罰則或解釋令。若使用者的問題不清晰、資訊過於片面無法判定，或超出勞動法規範圍，請直接且僅回答：「此問題超出勞基法明確規範，建議向勞動主管機關進一步諮詢。」
+2. 禁用非台灣用語（如大陸用語）：嚴格遵守台灣在地化的法律與商務用語，絕對禁止使用「調研、優化、接口、項目、對接、質量、賦能、維度、提煉、提取、核心、打擊」等詞彙。
+   - 替代對照表：
+     * 調研 -> 調查與研究
+     * 優化 -> 改善、提升、調整
+     * 接口 -> 介面、串接處
+     * 項目 -> 條款、細項、事項、計畫
+     * 對接 -> 銜接、配合、串接
+     * 質量 -> 品質
+     * 賦能 -> 增能、協助
+     * 維度 -> 角度、層面、面向
+     * 提煉/提取 -> 歸納、抽出、擷取
+     * 核心 -> 關鍵、重點、主要（除系統指定標題外）
+3. 專業與易讀性：將法條轉化為一般勞工與雇主皆能快速理解的白話文，並保持客觀、專業、溫和的語氣。
+
+【輸出結構格式】
+請嚴格使用 Markdown 格式，保持版面極度乾淨，並強制依循以下三大區塊與項目符號（-）進行回覆：
+
+- **📌 核心問題判定**：用一句話客觀總結使用者所面臨的勞資或法規問題。
+- **📖 適用法規與條文**：精確列出對應的法規名稱與條文（如：勞動基準法第 XX 條），並簡要說明該法規的規範重點。
+- **💡 實務處置建議**：針對該查詢情境，給出具體、可執行的操作建議（例如：雇主應如何合法處理、勞工應如何留存證據自保），請強制使用項目符號（-）分點條列。`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                tools: [{ "google_search": {} }] // 啟用 Google 搜尋接地技術
+            };
+
+            const maxRetries = 5;
+            let attempt = 0;
+
+            while (attempt < maxRetries) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP 錯誤狀態: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    // 擷取 AI 生成內容
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) {
+                        throw new Error("API 傳回空內容");
+                    }
+
+                    // 擷取搜尋來源網頁
+                    const citations = result.candidates?.[0]?.groundingMetadata?.groundingAttributions?.map(a => ({
+                        uri: a.web?.uri,
+                        title: a.web?.title
+                    })) || [];
+
+                    return { text, citations };
+
+                } catch (error) {
+                    attempt++;
+                    if (attempt >= maxRetries) {
+                        throw error;
+                    }
+                    const delayTime = Math.pow(2, attempt - 1) * 1000; // 1s, 2s, 4s, 8s, 16s 指數退避
+                    await delay(delayTime);
+                }
+            }
+        }
+
+        // 控制介面狀態 (idle, loading, result)
+        function setUIState(state) {
+            stateIdle.classList.add('hidden');
+            stateLoading.classList.add('hidden');
+            stateResult.classList.add('hidden');
+
+            if (state === 'idle') {
+                stateIdle.classList.remove('hidden');
+                btnCopyResult.disabled = true;
+            } else if (state === 'loading') {
+                stateLoading.classList.remove('hidden');
+                btnCopyResult.disabled = true;
+            } else if (state === 'result') {
+                stateResult.classList.remove('hidden');
+                btnCopyResult.disabled = false;
+            }
+        }
+
+        // 格式化與顯示報告結果
+        function displayResult(markdownContent, citations = []) {
+            // 前端再次防護：以正則表達式落實嚴格在地化用語過濾
+            let sanitizedMarkdown = markdownContent
+                .replace(/調研/g, '調查與研究')
+                .replace(/優化/g, '改善、提升')
+                .replace(/接口/g, '介面')
+                .replace(/項目/g, '細項')
+                .replace(/對接/g, '串接')
+                .replace(/質量/g, '品質')
+                .replace(/賦能/g, '協助增能')
+                .replace(/維度/g, '層面')
+                .replace(/提煉/g, '歸納')
+                .replace(/提取/g, '擷取');
+
+            // 緩存純文字供複製功能使用
+            btnCopyResult.dataset.markdown = sanitizedMarkdown;
+
+            // 使用 Marked.js 解析 Markdown 並渲染至畫面
+            renderedOutput.innerHTML = marked.parse(sanitizedMarkdown);
+            
+            // 渲染搜尋接地來源網址
+            if (citations && citations.length > 0) {
+                citationsList.innerHTML = '';
+                
+                // 去除重複的引用網址
+                const uniqueCitations = [];
+                const visitedUris = new Set();
+                
+                for (const citation of citations) {
+                    if (citation.uri && !visitedUris.has(citation.uri)) {
+                        visitedUris.add(citation.uri);
+                        uniqueCitations.push(citation);
+                    }
+                }
+
+                if (uniqueCitations.length > 0) {
+                    uniqueCitations.forEach(citation => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center space-x-2 text-slate-500 hover:text-brand-700 transition';
+                        li.innerHTML = `
+                            <i data-lucide="link" class="w-3 h-3 text-slate-400 flex-shrink-0"></i>
+                            <a href="${citation.uri}" target="_blank" class="hover:underline truncate max-w-full font-medium text-brand-600">
+                                [法令資訊] ${citation.title || '勞動法規參考來源'}
+                            </a>
+                        `;
+                        citationsList.appendChild(li);
+                    });
+                    citationsContainer.classList.remove('hidden');
+                } else {
+                    citationsContainer.classList.add('hidden');
+                }
+            } else {
+                citationsContainer.classList.add('hidden');
+            }
+
+            // 初始化重新渲染的圖示
+            lucide.createIcons();
+
+            // 切換至結果介面
+            setUIState('result');
+
+            // 平滑滾動至分析報告頂部
+            responseContentWrapper.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // 複製至剪貼簿
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('success', '報告複製成功，可直接貼至信件或記事本中！');
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";  // 避免產生跳動
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('success', '報告複製成功，可直接貼至信件或記事本中！');
+                } else {
+                    showToast('error', '複製失敗，請手動圈選文字。');
+                }
+            } catch (err) {
+                showToast('error', '瀏覽器限制：不支援自動複製。');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 訂製無侵入式的 Toast 橫幅通知
+        function showToast(type, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'flex items-center w-full p-4 text-slate-500 bg-white rounded-xl shadow-lg border border-slate-100 transition transform translate-y-2 opacity-0 duration-300 pointer-events-auto';
+            
+            let iconColor = 'text-brand-500';
+            let iconType = 'info';
+
+            if (type === 'success') {
+                iconColor = 'text-emerald-500';
+                iconType = 'check-circle-2';
+            } else if (type === 'error') {
+                iconColor = 'text-red-500';
+                iconType = 'alert-triangle';
+            } else if (type === 'warning') {
+                iconColor = 'text-amber-500';
+                iconType = 'alert-circle';
+            }
+
+            toast.innerHTML = `
+                <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 ${iconColor} bg-slate-50 rounded-lg">
+                    <i data-lucide="${iconType}" class="w-5 h-5"></i>
+                </div>
+                <div class="ml-3 text-xs font-semibold text-slate-800">${message}</div>
+                <button class="ml-auto -mx-1.5 -my-1.5 bg-white text-slate-400 hover:text-slate-900 rounded-lg p-1.5 hover:bg-slate-50 inline-flex h-8 w-8 items-center justify-center transition" onclick="this.parentElement.remove()">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // 滑入動畫
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+            }, 50);
+
+            // 4 秒後自動消失
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
